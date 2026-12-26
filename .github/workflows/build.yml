@@ -6,8 +6,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: unzip -o CacheCleaner.zip -d src
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -15,8 +13,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: gradle -p src assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CacheCleaner-APK
-          path: src/app/build/outputs/apk/debug/app-debug.apk
+      - name: Create project
+        run: |
+          mkdir -p app/src/main/java/com/fast/cache
+
+          cat > settings.gradle <<'E'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement {
